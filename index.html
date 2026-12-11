@@ -116,7 +116,7 @@
       <button class="ghost corner lang" id="btn-lang">NL</button>
       <button class="ghost corner" id="btn-theme">🌓</button>
     </div>
-    <h1>🪨 Oerpraat<small data-i18n="tagline"></small></h1>
+    <h1>🪨 <span data-i18n="appName">Oerpraat</span><small data-i18n="tagline"></small></h1>
     <div class="row">
       <label><span data-i18n="team1"></span> <input id="t1" maxlength="16"></label>
       <label><span data-i18n="team2"></span> <input id="t2" maxlength="16"></label>
@@ -232,7 +232,7 @@ const $ = id => document.getElementById(id);
 // ---------- i18n ----------
 const T = {
   nl: {
-    tagline: 'Leg het uit in woorden van één lettergreep. Of krijg de knots.',
+    appName: 'Oerpraat', tagline: 'Leg het uit in woorden van één lettergreep. Of krijg de knots.',
     team1: 'Team 1', team2: 'Team 2', defTeams: ['Knotsen', 'Keien'],
     secs: 'Tijd per beurt', rounds: 'Beurten per team', official3: '3 (officieel)',
     skip: 'Overslaan kost', skip1: '−1 (officieel)', skip0: 'niks',
@@ -261,7 +261,7 @@ const T = {
       <li>Na 3 beurten per team wint het team met de meeste punten. Gelijk? Dan nog een ronde.</li>`,
   },
   en: {
-    tagline: 'Explain it in words of one syllable. Or get the club.',
+    appName: 'Cave Talk', tagline: 'Explain it in words of one syllable. Or get the club.',
     team1: 'Team 1', team2: 'Team 2', defTeams: ['Clubs', 'Boulders'],
     secs: 'Time per turn', rounds: 'Turns per team', official3: '3 (official)',
     skip: 'Skipping costs', skip1: '−1 (official)', skip0: 'nothing',
@@ -509,6 +509,7 @@ function applyLang(l) {
   lang = l;
   try { localStorage.setItem('oerpraat-lang', l); } catch {}
   document.documentElement.lang = l;
+  document.title = t('appName');
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = T[l][el.dataset.i18nHtml]);
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));

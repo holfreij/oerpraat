@@ -1,5 +1,7 @@
 # Oerpraat 🪨
 
+*In English: **Cave Talk**. Switch the language with the NL/EN button.*
+
 Een simpel familie-raadspel voor op je telefoon: leg een woord uit met **alleen woorden van één lettergreep**.
 Zeg je een langer woord, gebaar je, of zeg je een woord van het kaartje? Dan krijg je een tik met de knots (zelf te maken: een opgerold tijdschrift of een zwembadnoedel).
 
