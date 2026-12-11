@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Oerpraat</title>
-<meta name="claude:search" content="Een raadspel voor teams op één telefoon: de dichter legt een woord uit met alleen woorden van één lettergreep, terwijl de tegenpartij met een knots klaarstaat. Kaartjes met een 1-punt woord en een 3-punten woord, timer, scorebord en bonk-knop. Party game, taboe-achtig woordspel in het Nederlands.">
+<meta name="claude:search" content="Een raadspel voor teams op één telefoon: de dichter legt een woord uit met alleen woorden van één lettergreep, terwijl de tegenpartij met een knots klaarstaat. Kaartjes met een 1-punt woord en een 3-punten woord, timer, scorebord en bonk-knop. Party game, taboe-achtig woordspel in het Nederlands en Engels.">
 <style>
   :root {
     --bg: #2b2118; --stone: #3d3024; --sand: #e9d8b4; --ink: #1d150e;
@@ -80,6 +80,9 @@
       <label>Team 2 <input id="t2" value="Keien" maxlength="16"></label>
     </div>
     <div class="row">
+      <label>Taal kaartjes
+        <select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select>
+      </label>
       <label>Tijd per beurt
         <select id="secs"><option>60</option><option selected>90</option><option>120</option></select>
       </label>
@@ -164,7 +167,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 
 // Keep track of used cards across games so the family doesn't see repeats too soon.
 function drawCard() {
-  const deck = window.DECKS.nl;
+  const deck = window.DECKS[G.lang] || window.DECKS.nl;
   const usedKey = KEY + '-used-' + G.lang;
   let used = JSON.parse(localStorage.getItem(usedKey) || '[]');
   let free = deck.map((_, i) => i).filter(i => !used.includes(i));
@@ -199,7 +202,7 @@ const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 $('btn-start').onclick = () => {
   G = {
     teams: [$('t1').value.trim() || 'Team 1', $('t2').value.trim() || 'Team 2'],
-    lang: 'nl', secs: +$('secs').value, target: +$('target').value,
+    lang: $('lang').value, secs: +$('secs').value, target: +$('target').value,
     skipcost: +$('skipcost').value, score: [0, 0], turns: [0, 0], cur: 0,
   };
   save(); handoff();
