@@ -88,23 +88,27 @@
       </label>
     </div>
     <div class="row">
-      <label>Spelen tot (punten)
-        <select id="target"><option>15</option><option selected>25</option><option>40</option><option value="9999">eindeloos</option></select>
+      <label>Beurten per team
+        <select id="rounds"><option>2</option><option value="3" selected>3 (officieel)</option><option>4</option><option>5</option></select>
       </label>
       <label>Overslaan kost
-        <select id="skipcost"><option value="1" selected>−1 punt</option><option value="0">niks</option></select>
+        <select id="skipcost"><option value="1" selected>−1 (officieel)</option><option value="0">niks</option></select>
       </label>
     </div>
     <details class="rules">
       <summary style="padding:10px 0;font-weight:700">Spelregels</summary>
       <ol>
-        <li>Twee teams. Om de beurt is iemand de <b>dichter</b>.</li>
-        <li>De dichter houdt de telefoon vast. Iemand van het <b>andere team</b> kijkt mee en houdt de knots (opgerold tijdschrift, zwembadnoedel…).</li>
-        <li>De dichter laat het eigen team het woord raden, maar mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet.</li>
-        <li>Niet toegestaan: gebaren, wijzen, geluidjes, “klinkt als”, rijmen, of een woord van het kaartje zelf zeggen.</li>
-        <li>Fout? De meekijker slaat met de knots en roept “NEE!” → tik <b>Bonk</b>: −1 en volgende kaart.</li>
-        <li>Eerst het 1-punt woord (wit). Geraden? Dan mag je door naar het 3-punten woord (geel), waar het eerste woord in zit (<i>paard → paradepaard</i>), of op <b>Volgende</b> tikken.</li>
-        <li>Na het aflopen van de tijd is het andere team. Het spel stopt als een team het doel haalt en beide teams evenveel beurten hebben gehad.</li>
+        <li>Twee teams. Om de beurt is iemand van een team de <b>dichter</b>; de rest van dat team raadt.</li>
+        <li>Iemand van het <b>andere team</b> is de rechter: kijkt mee op het scherm, houdt de knots vast (opgerold tijdschrift, zwembadnoedel…) en start de beurt. Een beurt duurt 90 seconden.</li>
+        <li>De dichter mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet. Praat in hele zinnen, dat werkt het best.</li>
+        <li>Je mag geen woord van het kaartje zeggen, ook geen deel of vorm ervan, <b>tenzij je team het al hardop gezegd heeft</b>. Is het 1-punt woord geraden, dan mag je dat dus gebruiken voor het 3-punten woord, ook als het langer is dan één lettergreep.</li>
+        <li>Ook niet: gebaren of uitbeelden, “klinkt als” of “rijmt op”, afkortingen of beginletters, andere talen. Voelt het als valsspelen, dan is het valsspelen!</li>
+        <li>Wit = 1 punt, geel = 3 punten (het eerste woord zit erin: <i>paard → paradepaard</i>). Je mag ook meteen voor het 3-punten woord gaan. Raadt je team dan eerst het 1-punt woord, dan tik je ✓1 en ga je gewoon verder.</li>
+        <li>1-punt woord geraden? Kies: <b>Volgende</b> (punt binnen) of doorgaan voor het 3-punten woord. Een kaartje is <b>nooit meer dan 3 punten</b> waard.</li>
+        <li>Fout gemaakt? De rechter roept “NEE!” en geeft een tik met de knots → tik <b>Bonk</b>. Het kaartje telt dan −1, ook als het 1-punt woord al geraden was.</li>
+        <li><b>Overslaan</b> mag alleen zolang je op dat kaartje nog geen punt hebt: −1.</li>
+        <li>Niet eens met een bonk? Roep “Wacht!”, tik op <b>Pauze</b> en beslis samen. Daarna gaat de tijd verder.</li>
+        <li>Na 3 beurten per team wint het team met de meeste punten. Gelijk? Dan nog een ronde.</li>
       </ol>
     </details>
     <div class="spacer"></div>
@@ -202,12 +206,12 @@ const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 $('btn-start').onclick = () => {
   G = {
     teams: [$('t1').value.trim() || 'Team 1', $('t2').value.trim() || 'Team 2'],
-    lang: $('lang').value, secs: +$('secs').value, target: +$('target').value,
+    lang: $('lang').value, secs: +$('secs').value, rounds: +$('rounds').value,
     skipcost: +$('skipcost').value, score: [0, 0], turns: [0, 0], cur: 0,
   };
   save(); handoff();
 };
-$('btn-resume').onclick = () => { G = load(); handoff(); };
+$('btn-resume').onclick = () => { G = load(); G.rounds = G.rounds || 3; handoff(); };
 $('btn-quit').onclick = () => { initSetup(); }; // game stays saved; 'Nieuw spel' overwrites it
 
 function initSetup() {
@@ -219,7 +223,8 @@ function initSetup() {
 // ---------- handoff ----------
 function handoff() {
   renderScores($('scores1'));
-  $('handoff-title').textContent = `Beurt voor ${G.teams[G.cur]}`;
+  const r = G.turns[G.cur] + 1;
+  $('handoff-title').textContent = `Beurt ${r}${r <= G.rounds ? ' van ' + G.rounds : ' (extra ronde)'} voor ${G.teams[G.cur]}`;
   show('s-handoff');
 }
 $('btn-go').onclick = startTurn;
@@ -273,10 +278,13 @@ function act(kind) {
   if (kind === '1') {
     turn.pts += 1; turn.got1 = true; turn.log.push([w1, +1]); beep(740, .12); buzz(30); renderCard();
   } else if (kind === '3') {
-    if (!turn.got1) turn.log.push([w1, 0]);
+    // max 3 points per card: replace the 1-point entry if it was already earned
+    if (turn.got1) { turn.pts -= 1; turn.log.pop(); }
     turn.pts += 3; turn.log.push([w3, +3]); beep(990, .2); buzz(60); nextCard();
   } else if (kind === 'bonk') {
-    turn.pts -= 1; turn.log.push([turn.got1 ? w3 : w1, -1, '🏏']);
+    // a violation loses any point earned on this card, and the card counts -1
+    if (turn.got1) { turn.pts -= 1; turn.log.pop(); }
+    turn.pts -= 1; turn.log.push([w1, -1, '🏏']);
     beep(90, .25, 'sawtooth', .5); buzz([80, 40, 80]);
     $('card').classList.remove('bonk'); void $('card').offsetWidth; $('card').classList.add('bonk');
     document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
@@ -310,7 +318,9 @@ function endTurn() {
   G.score[G.cur] += turn.pts;
   G.turns[G.cur]++;
   const team = G.cur;
-  const done = G.turns[0] === G.turns[1] && Math.max(...G.score) >= G.target;
+  const even = G.turns[0] === G.turns[1] && G.turns[0] >= G.rounds;
+  const done = even && G.score[0] !== G.score[1];
+  const tie = even && !done;
   G.cur = 1 - G.cur;
   save();
   $('end-title').textContent = `${G.teams[team]}: ${turn.pts >= 0 ? '+' : ''}${turn.pts} punten`;
@@ -319,10 +329,11 @@ function endTurn() {
   renderScores($('scores2'));
   if (done) {
     const [a, b] = G.score;
-    $('end-title').textContent = a === b ? 'Gelijkspel! 🪨' : `🏆 ${G.teams[a > b ? 0 : 1]} wint!`;
+    $('end-title').textContent = `🏆 ${G.teams[a > b ? 0 : 1]} wint!`;
     $('btn-next').textContent = 'Nieuw spel';
     $('btn-next').onclick = () => { localStorage.removeItem(KEY); initSetup(); };
   } else {
+    if (tie) $('end-title').textContent = 'Gelijkspel! Nog een ronde 🪨';
     $('btn-next').textContent = `Volgende: ${G.teams[G.cur]}`;
     $('btn-next').onclick = handoff;
   }
