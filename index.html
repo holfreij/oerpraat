@@ -60,7 +60,9 @@
   button.gold { background: var(--gold); color: #1d150e; }
   button.bad { background: var(--bad); color: #fff; }
   .big { font-size: 1.5rem; padding: 22px; }
-  .theme { position: absolute; top: 12px; right: 12px; padding: 8px 10px; font-size: 1.1rem; min-width: 44px; min-height: 44px; }
+  .topbar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: -10px; }
+  .corner { padding: 8px 10px; font-size: 1.1rem; min-width: 44px; min-height: 44px; }
+  .corner.lang { font-weight: 800; font-size: .95rem; }
   .card { background: var(--card); color: var(--card-ink); border-radius: 20px; padding: 18px;
     display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 0 var(--shadow); }
   .word { border-radius: 12px; padding: 14px 12px; text-align: center; position: relative; }
@@ -110,47 +112,35 @@
 
   <!-- SETUP -->
   <section class="screen on" id="s-setup">
-    <button class="ghost theme" id="btn-theme" aria-label="Thema wisselen">🌓</button>
-    <h1>🪨 Oerpraat<small>Leg het uit in woorden van één lettergreep. Of krijg de knots.</small></h1>
+    <div class="topbar">
+      <button class="ghost corner lang" id="btn-lang">NL</button>
+      <button class="ghost corner" id="btn-theme">🌓</button>
+    </div>
+    <h1>🪨 Oerpraat<small data-i18n="tagline"></small></h1>
     <div class="row">
-      <label>Team 1 <input id="t1" value="Knotsen" maxlength="16"></label>
-      <label>Team 2 <input id="t2" value="Keien" maxlength="16"></label>
+      <label><span data-i18n="team1"></span> <input id="t1" maxlength="16"></label>
+      <label><span data-i18n="team2"></span> <input id="t2" maxlength="16"></label>
     </div>
     <div class="row">
-      <label>Taal kaartjes
-        <select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select>
+      <label><span data-i18n="secs"></span>
+        <select id="secs"><option>60</option><option selected>90</option><option>120</option><option>150</option></select>
       </label>
-      <label>Tijd per beurt
-        <select id="secs"><option>60</option><option selected>90</option><option>120</option></select>
+      <label><span data-i18n="rounds"></span>
+        <select id="rounds"><option>2</option><option value="3" selected data-i18n="official3"></option><option>4</option><option>5</option></select>
       </label>
     </div>
     <div class="row">
-      <label>Beurten per team
-        <select id="rounds"><option>2</option><option value="3" selected>3 (officieel)</option><option>4</option><option>5</option></select>
-      </label>
-      <label>Overslaan kost
-        <select id="skipcost"><option value="1" selected>−1 (officieel)</option><option value="0">niks</option></select>
+      <label><span data-i18n="skip"></span>
+        <select id="skipcost"><option value="1" selected data-i18n="skip1"></option><option value="0" data-i18n="skip0"></option></select>
       </label>
     </div>
     <details class="rules">
-      <summary style="padding:10px 0;font-weight:700">Spelregels</summary>
-      <ol>
-        <li>Twee teams. Om de beurt is iemand van een team de <b>dichter</b>; de rest van dat team raadt.</li>
-        <li>Iemand van het <b>andere team</b> is de rechter: kijkt mee op het scherm, houdt de knots vast (opgerold tijdschrift, zwembadnoedel…) en start de beurt. Een beurt duurt 90 seconden.</li>
-        <li>De dichter mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet. Praat in hele zinnen, dat werkt het best.</li>
-        <li>Je mag geen woord van het kaartje zeggen, ook geen deel of vorm ervan, <b>tenzij je team het al hardop gezegd heeft</b>. Is het 1-punt woord geraden, dan mag je dat dus gebruiken voor het 3-punten woord, ook als het langer is dan één lettergreep. Dit geldt <b>alleen voor woorden van het kaartje</b>: roept je team een ander lang woord, dan mag je dat niet herhalen.</li>
-        <li>Ook niet: gebaren of uitbeelden, “klinkt als” of “rijmt op”, afkortingen of beginletters, andere talen. Twijfel je of iets mag? Dan mag het waarschijnlijk niet.</li>
-        <li>Wit = 1 punt, geel = 3 punten (het eerste woord zit erin: <i>paard → paradepaard</i>). Je mag ook meteen voor het 3-punten woord gaan. Raadt je team dan eerst het 1-punt woord, dan tik je ✓1 en ga je gewoon verder.</li>
-        <li>1-punt woord geraden? Kies: <b>Volgende</b> (punt binnen) of doorgaan voor het 3-punten woord. Een kaartje is <b>nooit meer dan 3 punten</b> waard.</li>
-        <li>Fout gemaakt? De rechter roept “NEE!” en geeft een tik met de knots → tik <b>Bonk</b>. Het kaartje telt dan −1, ook als het 1-punt woord al geraden was.</li>
-        <li><b>Overslaan</b> mag alleen zolang je op dat kaartje nog geen punt hebt: −1.</li>
-        <li>Niet eens met een bonk? Roep “Wacht!”, tik op <b>Pauze</b> en beslis samen. Daarna gaat de tijd verder.</li>
-        <li>Na 3 beurten per team wint het team met de meeste punten. Gelijk? Dan nog een ronde.</li>
-      </ol>
+      <summary style="padding:10px 0;font-weight:700" data-i18n="rulesTitle"></summary>
+      <ol data-i18n-html="rules"></ol>
     </details>
     <div class="spacer"></div>
-    <button class="big gold" id="btn-start">Nieuw spel</button>
-    <button class="ghost" id="btn-resume" hidden>Verder met vorig spel</button>
+    <button class="big gold" id="btn-start" data-i18n="newGame"></button>
+    <button class="ghost" id="btn-resume" hidden></button>
   </section>
 
   <!-- HANDOFF -->
@@ -158,10 +148,10 @@
     <div class="scores" id="scores1"></div>
     <div class="spacer"></div>
     <h2 id="handoff-title"></h2>
-    <p class="muted">Kies een dichter. Geef de telefoon aan de dichter; iemand van het andere team kijkt mee met de knots.</p>
+    <p class="muted" data-i18n="handoffHint"></p>
     <div class="spacer"></div>
-    <button class="big gold" id="btn-go">Start beurt</button>
-    <button class="ghost" data-menu>⚙️ Menu</button>
+    <button class="big gold" id="btn-go" data-i18n="startTurn"></button>
+    <button class="ghost" data-menu data-i18n="menuBtn"></button>
   </section>
 
   <!-- PLAY -->
@@ -173,13 +163,13 @@
       <div class="word w3" id="w3"><span class="pts">3</span><div class="txt"></div></div>
     </div>
     <div class="grid">
-      <button class="ok" id="b1">✓ 1 punt</button>
-      <button class="gold" id="b3">✓ 3 punten</button>
-      <button class="bad" id="bbonk">🏏 Bonk! −1</button>
-      <button class="ghost" id="bnext">Overslaan</button>
+      <button class="ok" id="b1" data-i18n="got1"></button>
+      <button class="gold" id="b3" data-i18n="got3"></button>
+      <button class="bad" id="bbonk" data-i18n="bonk"></button>
+      <button class="ghost" id="bnext"></button>
     </div>
     <div class="spacer"></div>
-    <div class="row"><button class="ghost" id="bundo">↶ Ongedaan</button><button class="ghost" id="bpause">⏸ Pauze</button><button class="ghost menu-btn" data-menu aria-label="Menu">⚙️</button></div>
+    <div class="row"><button class="ghost" id="bundo" data-i18n="undo"></button><button class="ghost" id="bpause"></button><button class="ghost menu-btn" data-menu data-i18n-aria="menuTitle">⚙️</button></div>
   </section>
 
   <!-- TURN END -->
@@ -189,7 +179,7 @@
     <div class="scores" id="scores2"></div>
     <div class="spacer"></div>
     <button class="big gold" id="btn-next"></button>
-    <button class="ghost" data-menu id="end-menu">⚙️ Menu</button>
+    <button class="ghost" data-menu id="end-menu" data-i18n="menuBtn"></button>
   </section>
 
 </main>
@@ -197,46 +187,111 @@
 <!-- MENU (during a game) -->
 <div class="overlay" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
   <div class="sheet" id="menu-main">
-    <h2 id="menu-title">Menu</h2>
+    <h2 id="menu-title" data-i18n="menuTitle"></h2>
     <div class="row">
-      <label>Team 1 <input id="m-t1" maxlength="16"></label>
-      <label>Team 2 <input id="m-t2" maxlength="16"></label>
+      <label><span data-i18n="team1"></span> <input id="m-t1" maxlength="16"></label>
+      <label><span data-i18n="team2"></span> <input id="m-t2" maxlength="16"></label>
     </div>
     <div class="row">
-      <label>Tijd per beurt
+      <label><span data-i18n="secs"></span>
         <select id="m-secs"><option>60</option><option>90</option><option>120</option><option>150</option></select>
       </label>
-      <label>Beurten per team
-        <select id="m-rounds"><option>2</option><option value="3">3 (officieel)</option><option>4</option><option>5</option></select>
+      <label><span data-i18n="rounds"></span>
+        <select id="m-rounds"><option>2</option><option value="3" data-i18n="official3"></option><option>4</option><option>5</option></select>
       </label>
     </div>
-    <p class="hint" id="m-secs-hint" hidden>Een nieuwe tijd geldt vanaf de volgende beurt.</p>
+    <p class="hint" id="m-secs-hint" hidden data-i18n="secsHint"></p>
     <div class="row">
-      <label>Overslaan kost
-        <select id="m-skip"><option value="1">−1 (officieel)</option><option value="0">niks</option></select>
-      </label>
-      <label>Taal kaartjes
-        <select id="m-lang"><option value="nl">Nederlands</option><option value="en">English</option></select>
+      <label><span data-i18n="skip"></span>
+        <select id="m-skip"><option value="1" data-i18n="skip1"></option><option value="0" data-i18n="skip0"></option></select>
       </label>
     </div>
-    <label>Thema</label>
+    <label data-i18n="language"></label>
+    <div class="seg" id="m-lang">
+      <button data-l="nl">Nederlands</button><button data-l="en">English</button>
+    </div>
+    <label data-i18n="theme"></label>
     <div class="seg" id="m-theme">
-      <button data-t="">🌓 Auto</button><button data-t="light">☀️ Licht</button><button data-t="dark">🌙 Donker</button>
+      <button data-t="" data-i18n="themeAuto"></button><button data-t="light" data-i18n="themeLight"></button><button data-t="dark" data-i18n="themeDark"></button>
     </div>
-    <button class="gold" id="m-close">Verder spelen</button>
-    <button class="ghost" id="m-home">Naar hoofdmenu (stand blijft bewaard)</button>
-    <button class="bad" id="m-end">Spel beëindigen</button>
+    <button class="gold" id="m-close" data-i18n="keepPlaying"></button>
+    <button class="ghost" id="m-home" data-i18n="home"></button>
+    <button class="bad" id="m-end" data-i18n="endGame"></button>
   </div>
   <div class="sheet" id="menu-confirm" hidden>
-    <h2>Spel beëindigen?</h2>
-    <p class="muted" style="text-align:left">De stand gaat verloren en je gaat terug naar het hoofdmenu.</p>
-    <button class="bad" id="m-end-yes">Ja, beëindigen</button>
-    <button class="ghost" id="m-end-no">Nee, toch niet</button>
+    <h2 data-i18n="endQ"></h2>
+    <p class="muted" style="text-align:left" data-i18n="endText"></p>
+    <button class="bad" id="m-end-yes" data-i18n="endYes"></button>
+    <button class="ghost" id="m-end-no" data-i18n="endNo"></button>
   </div>
 </div>
 <script src="words.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+
+// ---------- i18n ----------
+const T = {
+  nl: {
+    tagline: 'Leg het uit in woorden van één lettergreep. Of krijg de knots.',
+    team1: 'Team 1', team2: 'Team 2', defTeams: ['Knotsen', 'Keien'],
+    secs: 'Tijd per beurt', rounds: 'Beurten per team', official3: '3 (officieel)',
+    skip: 'Overslaan kost', skip1: '−1 (officieel)', skip0: 'niks',
+    rulesTitle: 'Spelregels', newGame: 'Nieuw spel', resume: 'Spel hervatten ({a} {x} – {b} {y})',
+    handoffHint: 'Kies een dichter. Geef de telefoon aan de dichter; iemand van het andere team kijkt mee met de knots.',
+    startTurn: 'Start beurt', menuBtn: '⚙️ Menu', menuTitle: 'Menu',
+    turnOf: 'Beurt {r} van {n} voor {team}', turnExtra: 'Beurt {r} (extra ronde) voor {team}',
+    got1: '✓ 1 punt', got3: '✓ 3 punten', bonk: '🏏 Bonk! −1', skipBtn: 'Overslaan', skipBtnCost: 'Overslaan −1', next: 'Volgende →',
+    undo: '↶ Ongedaan', pause: '⏸ Pauze', unpause: '▶ Verder',
+    turnResult: '{team}: {pts} punten', nothing: 'Niks geraden…', wins: '🏆 {team} wint!', tie: 'Gelijkspel! Nog een ronde 🪨', nextTeam: 'Volgende: {team}',
+    secsHint: 'Een nieuwe tijd geldt vanaf de volgende beurt.', language: 'Taal', theme: 'Thema',
+    themeAuto: '🌓 Auto', themeLight: '☀️ Licht', themeDark: '🌙 Donker', themeNames: { '': 'automatisch', light: 'licht', dark: 'donker' }, themeAria: 'Thema: {t}',
+    langAria: 'Taal: Nederlands. Tik voor English.',
+    keepPlaying: 'Verder spelen', home: 'Naar hoofdmenu (stand blijft bewaard)', endGame: 'Spel beëindigen',
+    endQ: 'Spel beëindigen?', endText: 'De stand gaat verloren en je gaat terug naar het hoofdmenu.', endYes: 'Ja, beëindigen', endNo: 'Nee, toch niet',
+    rules: `<li>Twee teams. Om de beurt is iemand van een team de <b>dichter</b>; de rest van dat team raadt.</li>
+      <li>Iemand van het <b>andere team</b> is de rechter: kijkt mee op het scherm, houdt de knots vast (opgerold tijdschrift, zwembadnoedel…) en start de beurt. Een beurt duurt 90 seconden.</li>
+      <li>De dichter mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet. Praat in hele zinnen, dat werkt het best.</li>
+      <li>Je mag geen woord van het kaartje zeggen, ook geen deel of vorm ervan, <b>tenzij je team het al hardop gezegd heeft</b>. Is het 1-punt woord geraden, dan mag je dat dus gebruiken voor het 3-punten woord, ook als het langer is dan één lettergreep. Dit geldt <b>alleen voor woorden van het kaartje</b>: roept je team een ander lang woord, dan mag je dat niet herhalen.</li>
+      <li>Ook niet: gebaren of uitbeelden, “klinkt als” of “rijmt op”, afkortingen of beginletters, andere talen. Twijfel je of iets mag? Dan mag het waarschijnlijk niet.</li>
+      <li>Wit = 1 punt, geel = 3 punten (het eerste woord zit erin: <i>paard → paradepaard</i>). Je mag ook meteen voor het 3-punten woord gaan. Raadt je team dan eerst het 1-punt woord, dan tik je ✓1 en ga je gewoon verder.</li>
+      <li>1-punt woord geraden? Kies: <b>Volgende</b> (punt binnen) of doorgaan voor het 3-punten woord. Een kaartje is <b>nooit meer dan 3 punten</b> waard.</li>
+      <li>Fout gemaakt? De rechter roept “NEE!” en geeft een tik met de knots → tik <b>Bonk</b>. Het kaartje telt dan −1, ook als het 1-punt woord al geraden was.</li>
+      <li><b>Overslaan</b> mag alleen zolang je op dat kaartje nog geen punt hebt: −1.</li>
+      <li>Niet eens met een bonk? Roep “Wacht!”, tik op <b>Pauze</b> en beslis samen. Daarna gaat de tijd verder.</li>
+      <li>Na 3 beurten per team wint het team met de meeste punten. Gelijk? Dan nog een ronde.</li>`,
+  },
+  en: {
+    tagline: 'Explain it in words of one syllable. Or get the club.',
+    team1: 'Team 1', team2: 'Team 2', defTeams: ['Clubs', 'Boulders'],
+    secs: 'Time per turn', rounds: 'Turns per team', official3: '3 (official)',
+    skip: 'Skipping costs', skip1: '−1 (official)', skip0: 'nothing',
+    rulesTitle: 'How to play', newGame: 'New game', resume: 'Resume game ({a} {x} – {b} {y})',
+    handoffHint: 'Pick a poet. Hand the phone to the poet; someone from the other team watches along with the club.',
+    startTurn: 'Start turn', menuBtn: '⚙️ Menu', menuTitle: 'Menu',
+    turnOf: 'Turn {r} of {n} for {team}', turnExtra: 'Turn {r} (extra round) for {team}',
+    got1: '✓ 1 point', got3: '✓ 3 points', bonk: '🏏 Bonk! −1', skipBtn: 'Skip', skipBtnCost: 'Skip −1', next: 'Next →',
+    undo: '↶ Undo', pause: '⏸ Pause', unpause: '▶ Resume',
+    turnResult: '{team}: {pts} points', nothing: 'Nothing guessed…', wins: '🏆 {team} wins!', tie: "It's a tie! One more round 🪨", nextTeam: 'Next: {team}',
+    secsHint: 'A new time applies from the next turn.', language: 'Language', theme: 'Theme',
+    themeAuto: '🌓 Auto', themeLight: '☀️ Light', themeDark: '🌙 Dark', themeNames: { '': 'automatic', light: 'light', dark: 'dark' }, themeAria: 'Theme: {t}',
+    langAria: 'Language: English. Tap for Nederlands.',
+    keepPlaying: 'Keep playing', home: 'Main menu (score is kept)', endGame: 'End game',
+    endQ: 'End the game?', endText: 'The score will be lost and you go back to the main menu.', endYes: 'Yes, end it', endNo: 'No, keep playing',
+    rules: `<li>Two teams. Each turn, one player is the <b>poet</b>; the rest of that team guesses.</li>
+      <li>Someone from the <b>other team</b> is the judge: watches the screen, holds the club (a rolled-up magazine, a pool noodle…) and starts the turn. A turn lasts 90 seconds.</li>
+      <li>The poet may only use <b>words of one syllable</b>. “Tree”, “big”, “eat” are fine. “Water”, “elephant” are not. Talk in full sentences, it works best.</li>
+      <li>You may not say a word from the card, or any part or form of it, <b>unless your team has already said it out loud</b>. So once the 1-point word is guessed, you may use it for the 3-point phrase, even if it has more than one syllable. This only goes for <b>words on the card</b>: if your team shouts some other long word, you still can’t repeat it.</li>
+      <li>Also not allowed: gestures or acting it out, “sounds like” or “rhymes with”, abbreviations or initials, other languages. Not sure if something is allowed? Then it probably isn’t.</li>
+      <li>White = 1 point, yellow = 3 points (the first word is part of it: <i>dog → hot dog</i>). You may also go straight for the 3-point phrase. If your team says the 1-point word first, tap ✓1 and carry on.</li>
+      <li>Got the 1-point word? Choose: <b>Next</b> (bank the point) or keep going for the 3-point phrase. A card is <b>never worth more than 3 points</b>.</li>
+      <li>Broke a rule? The judge shouts “NO!” and gives a tap with the club → tap <b>Bonk</b>. The card then counts −1, even if the 1-point word was already guessed.</li>
+      <li>You may <b>skip</b> only while you have no point on that card yet: −1.</li>
+      <li>Disagree with a bonk? Shout “Wait!”, tap <b>Pause</b> and decide together. Then the clock runs again.</li>
+      <li>After 3 turns per team, the team with the most points wins. A tie? Play one more round.</li>`,
+  },
+};
+let lang = (() => { try { const l = localStorage.getItem('oerpraat-lang'); if (T[l]) return l; } catch {} return /^nl\b/i.test(navigator.language || '') ? 'nl' : 'en'; })();
+function t(k, v = {}) { return String(T[lang][k] ?? T.nl[k]).replace(/\{(\w+)\}/g, (_, n) => v[n]); }
 const KEY = 'oerpraat-v1';
 let G = null;          // game state (persisted)
 let turn = null;       // current turn (not persisted mid-turn, except log)
@@ -285,17 +340,17 @@ const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 $('btn-start').onclick = () => {
   G = {
     teams: [$('t1').value.trim() || 'Team 1', $('t2').value.trim() || 'Team 2'],
-    lang: $('lang').value, secs: +$('secs').value, rounds: +$('rounds').value,
+    lang, secs: +$('secs').value, rounds: +$('rounds').value,
     skipcost: +$('skipcost').value, score: [0, 0], turns: [0, 0], cur: 0,
   };
   save(); handoff();
 };
-$('btn-resume').onclick = () => { G = load(); G.rounds = G.rounds || 3; handoff(); };
+$('btn-resume').onclick = () => { G = load(); G.rounds = G.rounds || 3; G.lang = lang; save(); handoff(); };
 
 function initSetup() {
   const prev = load();
   $('btn-resume').hidden = !prev || prev.over;
-  if (prev && !prev.over) $('btn-resume').textContent = `Spel hervatten (${prev.teams[0]} ${prev.score[0]} – ${prev.teams[1]} ${prev.score[1]})`;
+  if (prev && !prev.over) $('btn-resume').textContent = t('resume', { a: prev.teams[0], x: prev.score[0], b: prev.teams[1], y: prev.score[1] });
   show('s-setup');
 }
 
@@ -303,7 +358,7 @@ function initSetup() {
 function handoff() {
   renderScores($('scores1'));
   const r = G.turns[G.cur] + 1;
-  $('handoff-title').textContent = `Beurt ${r}${r <= G.rounds ? ' van ' + G.rounds : ' (extra ronde)'} voor ${G.teams[G.cur]}`;
+  $('handoff-title').textContent = t(r <= G.rounds ? 'turnOf' : 'turnExtra', { r, n: G.rounds, team: G.teams[G.cur] });
   show('s-handoff');
 }
 $('btn-go').onclick = startTurn;
@@ -312,6 +367,7 @@ $('btn-go').onclick = startTurn;
 function startTurn() {
   beep(660, .15);
   turn = { left: G.secs, pts: 0, log: [], history: [], paused: false };
+  setPaused(false);
   $('hud-team').textContent = G.teams[G.cur];
   nextCard();
   show('s-play');
@@ -339,7 +395,7 @@ function renderCard() {
   $('w3').querySelector('.txt').textContent = turn.card[1];
   $('w1').classList.toggle('done', turn.got1);
   $('b1').disabled = turn.got1;
-  $('bnext').textContent = turn.got1 ? 'Volgende →' : (G.skipcost ? 'Overslaan −1' : 'Overslaan');
+  $('bnext').textContent = turn.got1 ? t('next') : t(G.skipcost ? 'skipBtnCost' : 'skipBtn');
 }
 function updateHud() {
   const t = Math.max(0, Math.ceil(turn.left));
@@ -387,7 +443,7 @@ $('bundo').onclick = () => {
 function setPaused(p) {
   if (!turn) return;
   turn.paused = p;
-  $('bpause').textContent = p ? '▶ Verder' : '⏸ Pauze';
+  $('bpause').textContent = t(p ? 'unpause' : 'pause');
   $('card').style.visibility = p ? 'hidden' : 'visible';
 }
 $('bpause').onclick = () => setPaused(!turn.paused);
@@ -405,22 +461,29 @@ function endTurn() {
   G.cur = 1 - G.cur;
   if (done) G.over = true;
   save();
-  $('end-title').textContent = `${G.teams[team]}: ${turn.pts >= 0 ? '+' : ''}${turn.pts} punten`;
-  $('log').innerHTML = turn.log.map(([w, p, ic]) =>
-    `<li><span>${ic || ''} ${esc(w)}</span><b>${p > 0 ? '+' : ''}${p}</b></li>`).join('') || '<li class="muted">Niks geraden…</li>';
+  lastEnd = { team, pts: turn.pts, log: turn.log, done, tie };
+  turn = null;
+  renderEnd();
+  show('s-end');
+}
+let lastEnd = null;
+function renderEnd() {
+  if (!lastEnd || !G) return;
+  const { team, pts, log, done, tie } = lastEnd;
+  $('end-title').textContent = t('turnResult', { team: G.teams[team], pts: (pts >= 0 ? '+' : '') + pts });
+  $('log').innerHTML = log.map(([w, p, ic]) =>
+    `<li><span>${ic || ''} ${esc(w)}</span><b>${p > 0 ? '+' : ''}${p}</b></li>`).join('') || `<li class="muted">${esc(t('nothing'))}</li>`;
   renderScores($('scores2'));
   if (done) {
     const [a, b] = G.score;
-    $('end-title').textContent = `🏆 ${G.teams[a > b ? 0 : 1]} wint!`;
-    $('btn-next').textContent = 'Nieuw spel';
+    $('end-title').textContent = t('wins', { team: G.teams[a > b ? 0 : 1] });
+    $('btn-next').textContent = t('newGame');
     $('btn-next').onclick = () => { localStorage.removeItem(KEY); initSetup(); };
   } else {
-    if (tie) $('end-title').textContent = 'Gelijkspel! Nog een ronde 🪨';
-    $('btn-next').textContent = `Volgende: ${G.teams[G.cur]}`;
+    if (tie) $('end-title').textContent = t('tie');
+    $('btn-next').textContent = t('nextTeam', { team: G.teams[G.cur] });
     $('btn-next').onclick = handoff;
   }
-  turn = null;
-  show('s-end');
 }
 
 // ---------- keep screen awake during a turn ----------
@@ -435,11 +498,33 @@ function applyTheme(t) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   $('btn-theme').textContent = THEME_LABEL[t];
   document.querySelectorAll('#m-theme button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('btn-theme').setAttribute('aria-label', 'Thema: ' + ({ '': 'automatisch', light: 'licht', dark: 'donker' })[t]);
+  $('btn-theme').setAttribute('aria-label', T[lang].themeAria.replace('{t}', T[lang].themeNames[t]));
   const dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content = dark ? '#2b2118' : '#f3e9d2';
   try { t ? localStorage.setItem('oerpraat-theme', t) : localStorage.removeItem('oerpraat-theme'); } catch {}
 }
+// ---------- language: UI + cards ----------
+function applyLang(l) {
+  const prevDefaults = T[lang].defTeams;
+  lang = l;
+  try { localStorage.setItem('oerpraat-lang', l); } catch {}
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el => el.innerHTML = T[l][el.dataset.i18nHtml]);
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  $('btn-lang').textContent = l.toUpperCase();
+  $('btn-lang').setAttribute('aria-label', t('langAria'));
+  document.querySelectorAll('#m-lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  // default team names follow the language, names people typed themselves stay
+  ['t1', 't2'].forEach((id, i) => { if (!$(id).value || $(id).value === prevDefaults[i]) $(id).value = T[l].defTeams[i]; });
+  if (typeof theme !== 'undefined') applyTheme(theme);
+  if (G) { G.lang = l; save(); }
+  if (turn) setPaused(turn.paused);
+  if ($('s-setup').classList.contains('on')) initSetup();
+  if (G) refreshAfterSettings();
+}
+$('btn-lang').onclick = () => applyLang(lang === 'nl' ? 'en' : 'nl');
+
 let theme = document.documentElement.dataset.theme || '';
 $('btn-theme').onclick = () => applyTheme(theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(theme));
@@ -450,7 +535,7 @@ let menuWasPaused = false;
 function openMenu() {
   if (!G) return;
   $('m-t1').value = G.teams[0]; $('m-t2').value = G.teams[1];
-  $('m-secs').value = G.secs; $('m-rounds').value = G.rounds; $('m-skip').value = G.skipcost; $('m-lang').value = G.lang;
+  $('m-secs').value = G.secs; $('m-rounds').value = G.rounds; $('m-skip').value = G.skipcost;
   $('m-home').hidden = !!turn;           // only between turns, so no half turn gets lost
   $('m-secs-hint').hidden = !turn;
   if (turn) { menuWasPaused = turn.paused; setPaused(true); }
@@ -463,14 +548,15 @@ function closeMenu() {
 }
 function refreshAfterSettings() {
   if ($('s-handoff').classList.contains('on')) handoff();
-  if ($('s-end').classList.contains('on')) renderScores($('scores2'));
+  if ($('s-end').classList.contains('on')) renderEnd();
   if (turn) { $('hud-team').textContent = G.teams[G.cur]; renderCard(); }
 }
 document.querySelectorAll('[data-menu]').forEach(b => b.onclick = openMenu);
 [['m-t1', v => G.teams[0] = v.trim() || 'Team 1'], ['m-t2', v => G.teams[1] = v.trim() || 'Team 2'],
- ['m-secs', v => G.secs = +v], ['m-rounds', v => G.rounds = +v], ['m-skip', v => G.skipcost = +v], ['m-lang', v => G.lang = v]]
+ ['m-secs', v => G.secs = +v], ['m-rounds', v => G.rounds = +v], ['m-skip', v => G.skipcost = +v]]
   .forEach(([id, set]) => $(id).addEventListener('change', e => { set(e.target.value); save(); refreshAfterSettings(); }));
 document.querySelectorAll('#m-theme button').forEach(b => b.onclick = () => applyTheme(theme = b.dataset.t));
+document.querySelectorAll('#m-lang button').forEach(b => b.onclick = () => applyLang(b.dataset.l));
 $('m-close').onclick = closeMenu;
 $('menu').onclick = e => { if (e.target === $('menu')) closeMenu(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('on')) closeMenu(); });
@@ -485,6 +571,7 @@ $('m-end-yes').onclick = () => {
   initSetup();
 };
 
+applyLang(lang);
 initSetup();
 </script>
 </body>
