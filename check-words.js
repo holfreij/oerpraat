@@ -2,7 +2,7 @@
 // Gebruik: node check-words.js
 global.window = {};
 require('./words.js');
-const norm = s => s.toLowerCase().replace(/[^a-zà-ÿ]/g, '').replace(/(aa|ee|oo|uu)/g, m => m[0]);
+const norm = s => s.toLowerCase().replace(/[^a-zà-ÿ]/g, '');
 let bad = 0;
 for (const [lang, deck] of Object.entries(window.DECKS)) {
   const seen = new Set();
