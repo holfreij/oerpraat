@@ -4,21 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b2118">
+<script>try { const t = localStorage.getItem('oerpraat-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <title>Oerpraat</title>
 <meta name="claude:search" content="Een raadspel voor teams op één telefoon: de dichter legt een woord uit met alleen woorden van één lettergreep, terwijl de tegenpartij met een knots klaarstaat. Kaartjes met een 1-punt woord en een 3-punten woord, timer, scorebord en bonk-knop. Party game, taboe-achtig woordspel in het Nederlands en Engels.">
 <style>
+  /* Light theme by default; dark when the phone asks for it or the toggle says so. */
   :root {
-    --bg: #2b2118; --stone: #3d3024; --sand: #e9d8b4; --ink: #1d150e;
-    --ok: #6aa84f; --gold: #e0a526; --bad: #c0392b; --muted: #a8977a;
+    color-scheme: light;
+    --bg: #f3e9d2; --panel: #e4d3b0; --text: #2b2118; --muted: #6e5d45; --field: #fffaf0;
+    --btn: #3d3024; --btn-ink: #f3e9d2; --card: #fffaf0; --card-ink: #1d150e;
+    --w1: #f6ecd6; --w3: #f3d690; --shadow: rgba(60,40,20,.28);
+    --ok: #4f8f36; --gold: #e0a526; --bad: #c0392b;
+  }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --bg: #2b2118; --panel: #3d3024; --text: #e9d8b4; --muted: #a8977a; --field: #1f1811;
+    --btn: #e9d8b4; --btn-ink: #1d150e; --card: #e9d8b4; --card-ink: #1d150e;
+    --w1: #f6ecd6; --w3: #f3d690; --shadow: rgba(0,0,0,.4); --ok: #6aa84f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) {
+      color-scheme: dark;
+      --bg: #2b2118; --panel: #3d3024; --text: #e9d8b4; --muted: #a8977a; --field: #1f1811;
+      --btn: #e9d8b4; --btn-ink: #1d150e; --card: #e9d8b4; --card-ink: #1d150e;
+      --w1: #f6ecd6; --w3: #f3d690; --shadow: rgba(0,0,0,.4); --ok: #6aa84f;
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--sand);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: background .2s, color .2s; }
   body { display: flex; justify-content: center; }
   main { width: 100%; max-width: 520px; min-height: 100%; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 14px; }
+    display: flex; flex-direction: column; gap: 14px; position: relative; }
   h1 { font-size: 2.4rem; margin: 8px 0 0; letter-spacing: .04em; text-align: center; }
   h1 small { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
   h2 { margin: 0; font-size: 1.4rem; text-align: center; }
@@ -26,47 +45,51 @@
   .screen.on { display: flex; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
   input, select { font: inherit; font-size: 1.1rem; padding: 10px 12px; border-radius: 10px;
-    border: 2px solid var(--stone); background: #1f1811; color: var(--sand); width: 100%; min-width: 0; }
+    border: 2px solid var(--panel); background: var(--field); color: var(--text); width: 100%; min-width: 0; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; min-width: 0; }
   button { font: inherit; font-weight: 700; font-size: 1.15rem; border: 0; border-radius: 14px;
-    padding: 16px 12px; cursor: pointer; color: var(--ink); background: var(--sand);
-    box-shadow: 0 4px 0 rgba(0,0,0,.35); touch-action: manipulation; user-select: none; }
-  button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+    padding: 16px 12px; cursor: pointer; color: var(--btn-ink); background: var(--btn);
+    box-shadow: 0 4px 0 var(--shadow); touch-action: manipulation; user-select: none; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
   button:disabled { opacity: .35; }
-  button.ghost { background: transparent; color: var(--sand); box-shadow: none; border: 2px solid var(--stone); }
+  button.ghost { background: transparent; color: var(--text); box-shadow: none; border: 2px solid var(--panel); }
   button.ok { background: var(--ok); color: #fff; }
-  button.gold { background: var(--gold); }
+  button.gold { background: var(--gold); color: #1d150e; }
   button.bad { background: var(--bad); color: #fff; }
   .big { font-size: 1.5rem; padding: 22px; }
-  .card { background: var(--sand); color: var(--ink); border-radius: 20px; padding: 18px;
-    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 0 rgba(0,0,0,.35); }
+  .theme { position: absolute; top: 12px; right: 12px; padding: 8px 10px; font-size: 1.1rem; min-width: 44px; min-height: 44px; }
+  .card { background: var(--card); color: var(--card-ink); border-radius: 20px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 0 var(--shadow); }
   .word { border-radius: 12px; padding: 14px 12px; text-align: center; position: relative; }
   .word .pts { position: absolute; top: 6px; left: 10px; font-size: .8rem; font-weight: 800; opacity: .6; }
   .word .txt { font-size: 2rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
-  .w1 { background: #f6ecd6; }
-  .w3 { background: #f3d690; }
+  .w1 { background: var(--w1); }
+  .w3 { background: var(--w3); }
   .word.done { opacity: .35; text-decoration: line-through; }
-  .timer { height: 14px; background: var(--stone); border-radius: 7px; overflow: hidden; }
+  .timer { height: 14px; background: var(--panel); border-radius: 7px; overflow: hidden; }
   .timer > div { height: 100%; background: var(--gold); width: 100%; transition: width .25s linear; }
   .timer.low > div { background: var(--bad); }
   .hud { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; }
   .hud b { font-size: 1.6rem; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .scores { display: flex; gap: 10px; }
-  .score { flex: 1; background: var(--stone); border-radius: 14px; padding: 14px; text-align: center; }
+  .score { flex: 1; background: var(--panel); border-radius: 14px; padding: 14px; text-align: center; }
   .score .n { font-size: 2.6rem; font-weight: 800; }
   .score.turn { outline: 3px solid var(--gold); }
   .muted { color: var(--muted); text-align: center; margin: 0; }
-  .rules { background: var(--stone); border-radius: 14px; padding: 4px 16px; line-height: 1.45; }
+  .rules { background: var(--panel); border-radius: 14px; padding: 4px 16px; line-height: 1.45; }
+  .rules summary { cursor: pointer; }
   .rules li { margin: 6px 0; }
   ul.log { list-style: none; padding: 0; margin: 0; max-height: 40vh; overflow: auto; }
-  ul.log li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--stone); }
+  ul.log li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--panel); }
   .spacer { flex: 1; }
   .flash { animation: flash .35s; }
   @keyframes flash { 0% { background: var(--bad); } 100% { background: var(--bg); } }
   .bonk { animation: bonk .3s; }
   @keyframes bonk { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(.97); } 75% { transform: rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .bonk, .flash { animation: none; } * { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -74,6 +97,7 @@
 
   <!-- SETUP -->
   <section class="screen on" id="s-setup">
+    <button class="ghost theme" id="btn-theme" aria-label="Thema wisselen">🌓</button>
     <h1>🪨 Oerpraat<small>Leg het uit in woorden van één lettergreep. Of krijg de knots.</small></h1>
     <div class="row">
       <label>Team 1 <input id="t1" value="Knotsen" maxlength="16"></label>
@@ -102,7 +126,7 @@
         <li>Iemand van het <b>andere team</b> is de rechter: kijkt mee op het scherm, houdt de knots vast (opgerold tijdschrift, zwembadnoedel…) en start de beurt. Een beurt duurt 90 seconden.</li>
         <li>De dichter mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet. Praat in hele zinnen, dat werkt het best.</li>
         <li>Je mag geen woord van het kaartje zeggen, ook geen deel of vorm ervan, <b>tenzij je team het al hardop gezegd heeft</b>. Is het 1-punt woord geraden, dan mag je dat dus gebruiken voor het 3-punten woord, ook als het langer is dan één lettergreep. Dit geldt <b>alleen voor woorden van het kaartje</b>: roept je team een ander lang woord, dan mag je dat niet herhalen.</li>
-        <li>Ook niet: gebaren of uitbeelden, “klinkt als” of “rijmt op”, afkortingen of beginletters, andere talen. Voelt het als valsspelen, dan is het valsspelen!</li>
+        <li>Ook niet: gebaren of uitbeelden, “klinkt als” of “rijmt op”, afkortingen of beginletters, andere talen. Twijfel je of iets mag? Dan mag het waarschijnlijk niet.</li>
         <li>Wit = 1 punt, geel = 3 punten (het eerste woord zit erin: <i>paard → paradepaard</i>). Je mag ook meteen voor het 3-punten woord gaan. Raadt je team dan eerst het 1-punt woord, dan tik je ✓1 en ga je gewoon verder.</li>
         <li>1-punt woord geraden? Kies: <b>Volgende</b> (punt binnen) of doorgaan voor het 3-punten woord. Een kaartje is <b>nooit meer dan 3 punten</b> waard.</li>
         <li>Fout gemaakt? De rechter roept “NEE!” en geeft een tik met de knots → tik <b>Bonk</b>. Het kaartje telt dan −1, ook als het 1-punt woord al geraden was.</li>
@@ -347,6 +371,21 @@ async function requestWakeLock() { try { wl = await navigator.wakeLock?.request(
 function releaseWakeLock() { try { wl?.release(); } catch {} wl = null; }
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// ---------- theme: auto -> light -> dark ----------
+const THEMES = ['', 'light', 'dark'], THEME_LABEL = { '': '🌓', light: '☀️', dark: '🌙' };
+function applyTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  $('btn-theme').textContent = THEME_LABEL[t];
+  $('btn-theme').setAttribute('aria-label', 'Thema: ' + ({ '': 'automatisch', light: 'licht', dark: 'donker' })[t]);
+  const dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#2b2118' : '#f3e9d2';
+  try { t ? localStorage.setItem('oerpraat-theme', t) : localStorage.removeItem('oerpraat-theme'); } catch {}
+}
+let theme = document.documentElement.dataset.theme || '';
+$('btn-theme').onclick = () => applyTheme(theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(theme));
+applyTheme(theme);
+
 initSetup();
 </script>
 </body>
