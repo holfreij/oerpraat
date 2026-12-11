@@ -33,6 +33,7 @@
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: background .2s, color .2s; }
   body { display: flex; justify-content: center; }
@@ -89,6 +90,18 @@
   @keyframes flash { 0% { background: var(--bad); } 100% { background: var(--bg); } }
   .bonk { animation: bonk .3s; }
   @keyframes bonk { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(.97); } 75% { transform: rotate(3deg); } }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  .overlay.on { display: flex; }
+  .sheet { background: var(--bg); color: var(--text); width: min(520px, 100%); max-height: 92vh; overflow: auto;
+    border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 -8px 30px rgba(0,0,0,.35); animation: up .2s ease-out; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .sheet h2 { text-align: left; }
+  .sheet .hint { font-size: .85rem; color: var(--muted); margin: -6px 0 0; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { flex: 1; padding: 12px 8px; font-size: 1rem; background: transparent; color: var(--text); box-shadow: none; border: 2px solid var(--panel); }
+  .seg button.on { background: var(--gold); color: #1d150e; border-color: var(--gold); }
+  .menu-btn { flex: 0 0 auto !important; min-width: 64px; }
   @media (prefers-reduced-motion: reduce) { .bonk, .flash { animation: none; } * { transition: none !important; } }
 </style>
 </head>
@@ -148,7 +161,7 @@
     <p class="muted">Kies een dichter. Geef de telefoon aan de dichter; iemand van het andere team kijkt mee met de knots.</p>
     <div class="spacer"></div>
     <button class="big gold" id="btn-go">Start beurt</button>
-    <button class="ghost" id="btn-quit">Stoppen</button>
+    <button class="ghost" data-menu>⚙️ Menu</button>
   </section>
 
   <!-- PLAY -->
@@ -166,7 +179,7 @@
       <button class="ghost" id="bnext">Overslaan</button>
     </div>
     <div class="spacer"></div>
-    <div class="row"><button class="ghost" id="bundo">↶ Ongedaan</button><button class="ghost" id="bpause">⏸ Pauze</button></div>
+    <div class="row"><button class="ghost" id="bundo">↶ Ongedaan</button><button class="ghost" id="bpause">⏸ Pauze</button><button class="ghost menu-btn" data-menu aria-label="Menu">⚙️</button></div>
   </section>
 
   <!-- TURN END -->
@@ -176,9 +189,51 @@
     <div class="scores" id="scores2"></div>
     <div class="spacer"></div>
     <button class="big gold" id="btn-next"></button>
+    <button class="ghost" data-menu id="end-menu">⚙️ Menu</button>
   </section>
 
 </main>
+
+<!-- MENU (during a game) -->
+<div class="overlay" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+  <div class="sheet" id="menu-main">
+    <h2 id="menu-title">Menu</h2>
+    <div class="row">
+      <label>Team 1 <input id="m-t1" maxlength="16"></label>
+      <label>Team 2 <input id="m-t2" maxlength="16"></label>
+    </div>
+    <div class="row">
+      <label>Tijd per beurt
+        <select id="m-secs"><option>60</option><option>90</option><option>120</option><option>150</option></select>
+      </label>
+      <label>Beurten per team
+        <select id="m-rounds"><option>2</option><option value="3">3 (officieel)</option><option>4</option><option>5</option></select>
+      </label>
+    </div>
+    <p class="hint" id="m-secs-hint" hidden>Een nieuwe tijd geldt vanaf de volgende beurt.</p>
+    <div class="row">
+      <label>Overslaan kost
+        <select id="m-skip"><option value="1">−1 (officieel)</option><option value="0">niks</option></select>
+      </label>
+      <label>Taal kaartjes
+        <select id="m-lang"><option value="nl">Nederlands</option><option value="en">English</option></select>
+      </label>
+    </div>
+    <label>Thema</label>
+    <div class="seg" id="m-theme">
+      <button data-t="">🌓 Auto</button><button data-t="light">☀️ Licht</button><button data-t="dark">🌙 Donker</button>
+    </div>
+    <button class="gold" id="m-close">Verder spelen</button>
+    <button class="ghost" id="m-home">Naar hoofdmenu (stand blijft bewaard)</button>
+    <button class="bad" id="m-end">Spel beëindigen</button>
+  </div>
+  <div class="sheet" id="menu-confirm" hidden>
+    <h2>Spel beëindigen?</h2>
+    <p class="muted" style="text-align:left">De stand gaat verloren en je gaat terug naar het hoofdmenu.</p>
+    <button class="bad" id="m-end-yes">Ja, beëindigen</button>
+    <button class="ghost" id="m-end-no">Nee, toch niet</button>
+  </div>
+</div>
 <script src="words.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -236,11 +291,11 @@ $('btn-start').onclick = () => {
   save(); handoff();
 };
 $('btn-resume').onclick = () => { G = load(); G.rounds = G.rounds || 3; handoff(); };
-$('btn-quit').onclick = () => { initSetup(); }; // game stays saved; 'Nieuw spel' overwrites it
 
 function initSetup() {
   const prev = load();
-  $('btn-resume').hidden = !prev;
+  $('btn-resume').hidden = !prev || prev.over;
+  if (prev && !prev.over) $('btn-resume').textContent = `Spel hervatten (${prev.teams[0]} ${prev.score[0]} – ${prev.teams[1]} ${prev.score[1]})`;
   show('s-setup');
 }
 
@@ -329,11 +384,13 @@ $('bundo').onclick = () => {
   turn.card = h.card; turn.got1 = h.got1; turn.pts = h.pts; turn.log.length = h.logLen;
   renderCard(); updateHud();
 };
-$('bpause').onclick = () => {
-  turn.paused = !turn.paused;
-  $('bpause').textContent = turn.paused ? '▶ Verder' : '⏸ Pauze';
-  $('card').style.visibility = turn.paused ? 'hidden' : 'visible';
-};
+function setPaused(p) {
+  if (!turn) return;
+  turn.paused = p;
+  $('bpause').textContent = p ? '▶ Verder' : '⏸ Pauze';
+  $('card').style.visibility = p ? 'hidden' : 'visible';
+}
+$('bpause').onclick = () => setPaused(!turn.paused);
 
 function endTurn() {
   clearInterval(tick);
@@ -346,6 +403,7 @@ function endTurn() {
   const done = even && G.score[0] !== G.score[1];
   const tie = even && !done;
   G.cur = 1 - G.cur;
+  if (done) G.over = true;
   save();
   $('end-title').textContent = `${G.teams[team]}: ${turn.pts >= 0 ? '+' : ''}${turn.pts} punten`;
   $('log').innerHTML = turn.log.map(([w, p, ic]) =>
@@ -376,6 +434,7 @@ const THEMES = ['', 'light', 'dark'], THEME_LABEL = { '': '🌓', light: '☀️
 function applyTheme(t) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   $('btn-theme').textContent = THEME_LABEL[t];
+  document.querySelectorAll('#m-theme button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('btn-theme').setAttribute('aria-label', 'Thema: ' + ({ '': 'automatisch', light: 'licht', dark: 'donker' })[t]);
   const dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content = dark ? '#2b2118' : '#f3e9d2';
@@ -385,6 +444,46 @@ let theme = document.documentElement.dataset.theme || '';
 $('btn-theme').onclick = () => applyTheme(theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(theme));
 applyTheme(theme);
+
+// ---------- in-game menu ----------
+let menuWasPaused = false;
+function openMenu() {
+  if (!G) return;
+  $('m-t1').value = G.teams[0]; $('m-t2').value = G.teams[1];
+  $('m-secs').value = G.secs; $('m-rounds').value = G.rounds; $('m-skip').value = G.skipcost; $('m-lang').value = G.lang;
+  $('m-home').hidden = !!turn;           // only between turns, so no half turn gets lost
+  $('m-secs-hint').hidden = !turn;
+  if (turn) { menuWasPaused = turn.paused; setPaused(true); }
+  $('menu-main').hidden = false; $('menu-confirm').hidden = true;
+  $('menu').classList.add('on');
+}
+function closeMenu() {
+  $('menu').classList.remove('on');
+  if (turn) setPaused(menuWasPaused);
+}
+function refreshAfterSettings() {
+  if ($('s-handoff').classList.contains('on')) handoff();
+  if ($('s-end').classList.contains('on')) renderScores($('scores2'));
+  if (turn) { $('hud-team').textContent = G.teams[G.cur]; renderCard(); }
+}
+document.querySelectorAll('[data-menu]').forEach(b => b.onclick = openMenu);
+[['m-t1', v => G.teams[0] = v.trim() || 'Team 1'], ['m-t2', v => G.teams[1] = v.trim() || 'Team 2'],
+ ['m-secs', v => G.secs = +v], ['m-rounds', v => G.rounds = +v], ['m-skip', v => G.skipcost = +v], ['m-lang', v => G.lang = v]]
+  .forEach(([id, set]) => $(id).addEventListener('change', e => { set(e.target.value); save(); refreshAfterSettings(); }));
+document.querySelectorAll('#m-theme button').forEach(b => b.onclick = () => applyTheme(theme = b.dataset.t));
+$('m-close').onclick = closeMenu;
+$('menu').onclick = e => { if (e.target === $('menu')) closeMenu(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('on')) closeMenu(); });
+$('m-home').onclick = () => { $('menu').classList.remove('on'); initSetup(); };
+$('m-end').onclick = () => { $('menu-main').hidden = true; $('menu-confirm').hidden = false; };
+$('m-end-no').onclick = () => { $('menu-main').hidden = false; $('menu-confirm').hidden = true; };
+$('m-end-yes').onclick = () => {
+  clearInterval(tick); releaseWakeLock();
+  turn = null; G = null;
+  try { localStorage.removeItem(KEY); } catch {}
+  $('menu').classList.remove('on');
+  initSetup();
+};
 
 initSetup();
 </script>
