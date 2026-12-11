@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2118">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>Oerpraat</title>
+<style>
+  :root {
+    --bg: #2b2118; --stone: #3d3024; --sand: #e9d8b4; --ink: #1d150e;
+    --ok: #6aa84f; --gold: #e0a526; --bad: #c0392b; --muted: #a8977a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--sand);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; justify-content: center; }
+  main { width: 100%; max-width: 520px; min-height: 100%; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 2.4rem; margin: 8px 0 0; letter-spacing: .04em; text-align: center; }
+  h1 small { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  h2 { margin: 0; font-size: 1.4rem; text-align: center; }
+  .screen { display: none; flex: 1; flex-direction: column; gap: 14px; }
+  .screen.on { display: flex; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+  input, select { font: inherit; font-size: 1.1rem; padding: 10px 12px; border-radius: 10px;
+    border: 2px solid var(--stone); background: #1f1811; color: var(--sand); width: 100%; min-width: 0; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; min-width: 0; }
+  button { font: inherit; font-weight: 700; font-size: 1.15rem; border: 0; border-radius: 14px;
+    padding: 16px 12px; cursor: pointer; color: var(--ink); background: var(--sand);
+    box-shadow: 0 4px 0 rgba(0,0,0,.35); touch-action: manipulation; user-select: none; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  button:disabled { opacity: .35; }
+  button.ghost { background: transparent; color: var(--sand); box-shadow: none; border: 2px solid var(--stone); }
+  button.ok { background: var(--ok); color: #fff; }
+  button.gold { background: var(--gold); }
+  button.bad { background: var(--bad); color: #fff; }
+  .big { font-size: 1.5rem; padding: 22px; }
+  .card { background: var(--sand); color: var(--ink); border-radius: 20px; padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 0 rgba(0,0,0,.35); }
+  .word { border-radius: 12px; padding: 14px 12px; text-align: center; position: relative; }
+  .word .pts { position: absolute; top: 6px; left: 10px; font-size: .8rem; font-weight: 800; opacity: .6; }
+  .word .txt { font-size: 2rem; font-weight: 800; line-height: 1.15; word-break: break-word; }
+  .w1 { background: #f6ecd6; }
+  .w3 { background: #f3d690; }
+  .word.done { opacity: .35; text-decoration: line-through; }
+  .timer { height: 14px; background: var(--stone); border-radius: 7px; overflow: hidden; }
+  .timer > div { height: 100%; background: var(--gold); width: 100%; transition: width .25s linear; }
+  .timer.low > div { background: var(--bad); }
+  .hud { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.1rem; }
+  .hud b { font-size: 1.6rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scores { display: flex; gap: 10px; }
+  .score { flex: 1; background: var(--stone); border-radius: 14px; padding: 14px; text-align: center; }
+  .score .n { font-size: 2.6rem; font-weight: 800; }
+  .score.turn { outline: 3px solid var(--gold); }
+  .muted { color: var(--muted); text-align: center; margin: 0; }
+  .rules { background: var(--stone); border-radius: 14px; padding: 4px 16px; line-height: 1.45; }
+  .rules li { margin: 6px 0; }
+  ul.log { list-style: none; padding: 0; margin: 0; max-height: 40vh; overflow: auto; }
+  ul.log li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--stone); }
+  .spacer { flex: 1; }
+  .flash { animation: flash .35s; }
+  @keyframes flash { 0% { background: var(--bad); } 100% { background: var(--bg); } }
+  .bonk { animation: bonk .3s; }
+  @keyframes bonk { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg) scale(.97); } 75% { transform: rotate(3deg); } }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- SETUP -->
+  <section class="screen on" id="s-setup">
+    <h1>🪨 Oerpraat<small>Leg het uit in woorden van één lettergreep. Of krijg de knots.</small></h1>
+    <div class="row">
+      <label>Team 1 <input id="t1" value="Knotsen" maxlength="16"></label>
+      <label>Team 2 <input id="t2" value="Keien" maxlength="16"></label>
+    </div>
+    <div class="row">
+      <label>Taal kaartjes
+        <select id="lang"><option value="nl">Nederlands</option><option value="en">English</option></select>
+      </label>
+      <label>Tijd per beurt
+        <select id="secs"><option>60</option><option selected>90</option><option>120</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <label>Spelen tot (punten)
+        <select id="target"><option>15</option><option selected>25</option><option>40</option><option value="9999">eindeloos</option></select>
+      </label>
+      <label>Overslaan kost
+        <select id="skipcost"><option value="1" selected>−1 punt</option><option value="0">niks</option></select>
+      </label>
+    </div>
+    <details class="rules">
+      <summary style="padding:10px 0;font-weight:700">Spelregels</summary>
+      <ol>
+        <li>Twee teams. Om de beurt is iemand de <b>dichter</b>.</li>
+        <li>De dichter houdt de telefoon vast. Iemand van het <b>andere team</b> kijkt mee en houdt de knots (opgerold tijdschrift, zwembadnoedel…).</li>
+        <li>De dichter laat het eigen team het woord raden, maar mag alleen <b>woorden van één lettergreep</b> gebruiken. “Boom”, “groot”, “eet” mag. “Water”, “olifant” mag niet.</li>
+        <li>Niet toegestaan: gebaren, wijzen, geluidjes, “klinkt als”, rijmen, of een woord van het kaartje zelf zeggen.</li>
+        <li>Fout? De meekijker slaat met de knots en roept “NEE!” → tik <b>Bonk</b>: −1 en volgende kaart.</li>
+        <li>Eerst het 1-punt woord (wit). Geraden? Dan mag je door naar het 3-punten woord (geel), waar het eerste woord in zit (<i>paard → paradepaard</i>), of op <b>Volgende</b> tikken.</li>
+        <li>Na het aflopen van de tijd is het andere team. Het spel stopt als een team het doel haalt en beide teams evenveel beurten hebben gehad.</li>
+      </ol>
+    </details>
+    <div class="spacer"></div>
+    <button class="big gold" id="btn-start">Nieuw spel</button>
+    <button class="ghost" id="btn-resume" hidden>Verder met vorig spel</button>
+  </section>
+
+  <!-- HANDOFF -->
+  <section class="screen" id="s-handoff">
+    <div class="scores" id="scores1"></div>
+    <div class="spacer"></div>
+    <h2 id="handoff-title"></h2>
+    <p class="muted">Kies een dichter. Geef de telefoon aan de dichter; iemand van het andere team kijkt mee met de knots.</p>
+    <div class="spacer"></div>
+    <button class="big gold" id="btn-go">Start beurt</button>
+    <button class="ghost" id="btn-quit">Stoppen</button>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="s-play">
+    <div class="hud"><span id="hud-team"></span><span>⏱ <b id="hud-time"></b></span><span>+<b id="hud-pts">0</b></span></div>
+    <div class="timer" id="timer"><div></div></div>
+    <div class="card" id="card">
+      <div class="word w1" id="w1"><span class="pts">1</span><div class="txt"></div></div>
+      <div class="word w3" id="w3"><span class="pts">3</span><div class="txt"></div></div>
+    </div>
+    <div class="grid">
+      <button class="ok" id="b1">✓ 1 punt</button>
+      <button class="gold" id="b3">✓ 3 punten</button>
+      <button class="bad" id="bbonk">🏏 Bonk! −1</button>
+      <button class="ghost" id="bnext">Overslaan</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="row"><button class="ghost" id="bundo">↶ Ongedaan</button><button class="ghost" id="bpause">⏸ Pauze</button></div>
+  </section>
+
+  <!-- TURN END -->
+  <section class="screen" id="s-end">
+    <h2 id="end-title"></h2>
+    <ul class="log" id="log"></ul>
+    <div class="scores" id="scores2"></div>
+    <div class="spacer"></div>
+    <button class="big gold" id="btn-next"></button>
+  </section>
+
+</main>
+<script src="words.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'oerpraat-v1';
+let G = null;          // game state (persisted)
+let turn = null;       // current turn (not persisted mid-turn, except log)
+let tick = null;
+
+function save() { localStorage.setItem(KEY, JSON.stringify(G)); }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// Keep track of used cards across games so the family doesn't see repeats too soon.
+function drawCard() {
+  const deck = window.DECKS[G.lang];
+  const usedKey = KEY + '-used-' + G.lang;
+  let used = JSON.parse(localStorage.getItem(usedKey) || '[]');
+  let free = deck.map((_, i) => i).filter(i => !used.includes(i));
+  if (!free.length) { used = []; free = deck.map((_, i) => i); }
+  const i = free[Math.floor(Math.random() * free.length)];
+  used.push(i);
+  localStorage.setItem(usedKey, JSON.stringify(used));
+  return deck[i];
+}
+
+function renderScores(el) {
+  el.innerHTML = G.teams.map((t, i) =>
+    `<div class="score ${i === G.cur ? 'turn' : ''}"><div>${esc(t)}</div><div class="n">${G.score[i]}</div></div>`).join('');
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// ---------- audio ----------
+let ac;
+function beep(freq, dur, type = 'sine', vol = .3) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch {}
+}
+const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
+
+// ---------- setup ----------
+$('btn-start').onclick = () => {
+  G = {
+    teams: [$('t1').value.trim() || 'Team 1', $('t2').value.trim() || 'Team 2'],
+    lang: $('lang').value, secs: +$('secs').value, target: +$('target').value,
+    skipcost: +$('skipcost').value, score: [0, 0], turns: [0, 0], cur: 0,
+  };
+  save(); handoff();
+};
+$('btn-resume').onclick = () => { G = load(); handoff(); };
+$('btn-quit').onclick = () => { initSetup(); }; // game stays saved; 'Nieuw spel' overwrites it
+
+function initSetup() {
+  const prev = load();
+  $('btn-resume').hidden = !prev;
+  show('s-setup');
+}
+
+// ---------- handoff ----------
+function handoff() {
+  renderScores($('scores1'));
+  $('handoff-title').textContent = `Beurt voor ${G.teams[G.cur]}`;
+  show('s-handoff');
+}
+$('btn-go').onclick = startTurn;
+
+// ---------- play ----------
+function startTurn() {
+  beep(660, .15);
+  turn = { left: G.secs, pts: 0, log: [], history: [], paused: false };
+  $('hud-team').textContent = G.teams[G.cur];
+  nextCard();
+  show('s-play');
+  updateHud();
+  clearInterval(tick);
+  let last = Date.now();
+  tick = setInterval(() => {
+    const now = Date.now();
+    if (!turn.paused) turn.left -= (now - last) / 1000;
+    last = now;
+    if (turn.left <= 10 && Math.ceil(turn.left) !== turn.lastBeep && turn.left > 0) { turn.lastBeep = Math.ceil(turn.left); beep(880, .07, 'square', .15); }
+    if (turn.left <= 0) return endTurn();
+    updateHud();
+  }, 200);
+  requestWakeLock();
+}
+
+function nextCard() {
+  turn.card = drawCard();
+  turn.got1 = false;
+  renderCard();
+}
+function renderCard() {
+  $('w1').querySelector('.txt').textContent = turn.card[0];
+  $('w3').querySelector('.txt').textContent = turn.card[1];
+  $('w1').classList.toggle('done', turn.got1);
+  $('b1').disabled = turn.got1;
+  $('bnext').textContent = turn.got1 ? 'Volgende →' : (G.skipcost ? 'Overslaan −1' : 'Overslaan');
+}
+function updateHud() {
+  const t = Math.max(0, Math.ceil(turn.left));
+  $('hud-time').textContent = t;
+  $('hud-pts').textContent = turn.pts;
+  $('hud-pts').parentElement.firstChild.textContent = turn.pts >= 0 ? '+' : '';
+  $('timer').firstElementChild.style.width = (100 * Math.max(0, turn.left) / G.secs) + '%';
+  $('timer').classList.toggle('low', turn.left <= 10);
+}
+
+function act(kind) {
+  if (!turn || turn.left <= 0) return;
+  turn.history.push({ card: turn.card, got1: turn.got1, pts: turn.pts, logLen: turn.log.length });
+  const [w1, w3] = turn.card;
+  if (kind === '1') {
+    turn.pts += 1; turn.got1 = true; turn.log.push([w1, +1]); beep(740, .12); buzz(30); renderCard();
+  } else if (kind === '3') {
+    if (!turn.got1) turn.log.push([w1, 0]);
+    turn.pts += 3; turn.log.push([w3, +3]); beep(990, .2); buzz(60); nextCard();
+  } else if (kind === 'bonk') {
+    turn.pts -= 1; turn.log.push([turn.got1 ? w3 : w1, -1, '🏏']);
+    beep(90, .25, 'sawtooth', .5); buzz([80, 40, 80]);
+    $('card').classList.remove('bonk'); void $('card').offsetWidth; $('card').classList.add('bonk');
+    document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash');
+    nextCard();
+  } else if (kind === 'next') {
+    const cost = turn.got1 ? 0 : G.skipcost;
+    turn.pts -= cost; if (!turn.got1) turn.log.push([w1, -cost, '⏭']);
+    nextCard();
+  }
+  updateHud();
+}
+$('b1').onclick = () => act('1');
+$('b3').onclick = () => act('3');
+$('bbonk').onclick = () => act('bonk');
+$('bnext').onclick = () => act('next');
+$('bundo').onclick = () => {
+  const h = turn && turn.history.pop(); if (!h) return;
+  turn.card = h.card; turn.got1 = h.got1; turn.pts = h.pts; turn.log.length = h.logLen;
+  renderCard(); updateHud();
+};
+$('bpause').onclick = () => {
+  turn.paused = !turn.paused;
+  $('bpause').textContent = turn.paused ? '▶ Verder' : '⏸ Pauze';
+  $('card').style.visibility = turn.paused ? 'hidden' : 'visible';
+};
+
+function endTurn() {
+  clearInterval(tick);
+  beep(220, .6, 'triangle', .5); buzz([200, 100, 200]);
+  releaseWakeLock();
+  G.score[G.cur] += turn.pts;
+  G.turns[G.cur]++;
+  const team = G.cur;
+  const done = G.turns[0] === G.turns[1] && Math.max(...G.score) >= G.target;
+  G.cur = 1 - G.cur;
+  save();
+  $('end-title').textContent = `${G.teams[team]}: ${turn.pts >= 0 ? '+' : ''}${turn.pts} punten`;
+  $('log').innerHTML = turn.log.map(([w, p, ic]) =>
+    `<li><span>${ic || ''} ${esc(w)}</span><b>${p > 0 ? '+' : ''}${p}</b></li>`).join('') || '<li class="muted">Niks geraden…</li>';
+  renderScores($('scores2'));
+  if (done) {
+    const [a, b] = G.score;
+    $('end-title').textContent = a === b ? 'Gelijkspel! 🪨' : `🏆 ${G.teams[a > b ? 0 : 1]} wint!`;
+    $('btn-next').textContent = 'Nieuw spel';
+    $('btn-next').onclick = () => { localStorage.removeItem(KEY); initSetup(); };
+  } else {
+    $('btn-next').textContent = `Volgende: ${G.teams[G.cur]}`;
+    $('btn-next').onclick = handoff;
+  }
+  turn = null;
+  show('s-end');
+}
+
+// ---------- keep screen awake during a turn ----------
+let wl = null;
+async function requestWakeLock() { try { wl = await navigator.wakeLock?.request('screen'); } catch {} }
+function releaseWakeLock() { try { wl?.release(); } catch {} wl = null; }
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+initSetup();
+</script>
+</body>
+</html>
